@@ -11,5 +11,5 @@ variable "instance_type" {
 }
 
 variable "db_components" {
-    default = ["mongodb","redis","mysql","rabbitmq"]  
+    default = ["mongodb","redis"]  
 }
