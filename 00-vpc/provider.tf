@@ -8,7 +8,7 @@ terraform {
   
   backend "s3" {
     bucket = "terraform-remote-state-roboshop-infra-dev"
-    key = "terraform-roboshop-vpc-.tfstate"
+    key = "terraform-roboshop-vpc.tfstate"
     region = "us-east-1"
     encrypt = true
     use_lockfile = true
