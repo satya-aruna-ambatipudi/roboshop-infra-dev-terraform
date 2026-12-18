@@ -3,7 +3,7 @@ resource "aws_instance" "db_component" {
   ami           = local.ami_id
   instance_type = var.instance_type
   subnet_id = local.database_subnet_id
-  vpc_security_group_ids = local.component_sg_ids[each.value]
+  vpc_security_group_ids = [local.component_sg_ids[each.value]]
   tags = merge (
     local.common_tags,
     {
