@@ -29,6 +29,6 @@ resource "aws_iam_role_policy_attachment" "bastion" {
 
 # 3. Create the Instance Profile (Acts as the container for the IAM Role)
 resource "aws_iam_instance_profile" "bastion" {
-  name = local.common_tags.name
+  name = local.common_tags.Name
   role = aws_iam_role.bastion.name
 }
