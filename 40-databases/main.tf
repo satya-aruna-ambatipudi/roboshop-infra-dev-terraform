@@ -1,21 +1,28 @@
-resource "aws_instance" "mongodb" {
+resource "aws_instance" "db_component" {
+  for_each = toset(var.db_components)
   ami           = local.ami_id
   instance_type = var.instance_type
   subnet_id = local.database_subnet_id
-  vpc_security_group_ids = local.mongodb_sg_id
-  tags = local.common_tags
+  vpc_security_group_ids = local.each.value_sg_id
+  tags = merge (
+    local.common_tags,
+    {
+      Name = "${var.project}-${var.environment}-each.value"
+    }
+  )
 }
 
 resource "terraform_data" "bootstrap" {
+  for_each = toset(var.db_components)
   triggers_replace = [
-    aws_instance.mongodb.id,
+    aws_instance.each.value.id,
   ]
 
   connection {
     type = "ssh"
     user = "ec2-user"
     password = "DevOps321"
-    host = aws_instance.mongodb.private_ip
+    host = aws_instance.each.value.private_ip
   }
 
   provisioner "file" {
@@ -26,7 +33,7 @@ resource "terraform_data" "bootstrap" {
   provisioner "remote-exec" {
     inline = [ 
       "chmod +x /tmp/bootstrap.sh" ,
-      "sudo sh /tmp/bootstrap.sh ${var.environment}"
+      "sudo sh /tmp/bootstrap.sh each.value ${var.environment}"
      ]
   }
 

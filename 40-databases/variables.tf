@@ -9,3 +9,7 @@ variable "environment" {
 variable "instance_type" {
     default = "t3.micro"
 }
+
+variable "db_components" {
+    default = ["mongodb","redis","mysql","rabbitmq"]  
+}
