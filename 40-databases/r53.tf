@@ -5,4 +5,5 @@ resource "aws_route53_record" "db_r53" {
   type    = "A"
   ttl     = 1
   records = [aws_instance.db_component[each.key].private_ip]
+  allow_overwrite = true
 }
