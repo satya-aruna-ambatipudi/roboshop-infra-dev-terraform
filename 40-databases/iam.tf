@@ -15,7 +15,7 @@ resource "aws_iam_role" "db_role" {
         Action = "sts:AssumeRole"
         Effect = "Allow"
         Principal = {
-          Service = "https://ec2.amazonaws.com"
+          Service = "ec2.amazonaws.com"
         }
       }
     ]
