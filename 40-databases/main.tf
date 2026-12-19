@@ -1,13 +1,16 @@
 resource "aws_instance" "db_component" {
-  for_each = toset(var.db_components)
+  for_each = var.db_components
   ami           = local.ami_id
   instance_type = var.instance_type
   subnet_id = local.database_subnet_id
-  vpc_security_group_ids = [local.component_sg_ids[each.value]]
+  vpc_security_group_ids = [local.component_sg_ids[each.key]]
+  iam_instance_profile = each.value == 1 ? aws_iam_instance_profile.db_profile[each.key].name : null
+  # aws_iam_instance_profile.db_profile.name
+
   tags = merge (
     local.common_tags,
     {
-      Name = "${var.project}-${var.environment}-${each.value}"
+      Name = "${var.project}-${var.environment}-${each.key}"
     }
   )
 }
