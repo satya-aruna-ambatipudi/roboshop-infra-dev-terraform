@@ -16,7 +16,7 @@ resource "aws_instance" "db_component" {
 }
 
 resource "terraform_data" "bootstrap" {
-  for_each = toset(var.db_components)
+  for_each = var.db_components
   triggers_replace = [
     aws_instance.db_component[each.key].id,
   ]
