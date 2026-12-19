@@ -8,10 +8,12 @@ locals {
     rabbitmq = data.aws_ssm_parameter.rabbitmq_sg_id.value
   }
   account_id = data.aws_caller_identity.current.account_id
-
+  zone_id = data.aws_route53_zone.hosted_zone.id
+  domain_name = data.aws_route53_zone.hosted_zone.name
   common_tags = {
     Project     = "roboshop"
     Environment = "dev"
     Terraform   = true
   }
+  
 }

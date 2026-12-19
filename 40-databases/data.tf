@@ -28,3 +28,8 @@ data "aws_ssm_parameter" "rabbitmq_sg_id" {
 }
 
 data "aws_caller_identity" "current" {}
+
+data "aws_route53_zone" "hosted_zone" {
+  name         = "asadaws2026.online"
+  private_zone = true
+}
