@@ -4,7 +4,7 @@
         {
             "Sid": "VisualEditor0",
             "Effect": "Allow",
-            "Action": "ssm:GetParameters",
+            "Action": "ssm:GetParameter",
             "Resource": [
                 "arn:aws:ssm:${region}:${account_id}:parameter/${project}/${environment}/rabbitmq_user",
                 "arn:aws:ssm:${region}:${account_id}:parameter/${project}/${environment}/rabbitmq_password"
