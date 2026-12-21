@@ -184,6 +184,7 @@ resource "aws_autoscaling_policy" "backend" {
   for_each = var.backend_components
   name                   = "${local.common_name}-${each.key}"
   autoscaling_group_name = aws_autoscaling_group.backend[each.key].name
+  policy_type = "TargetTrackingScaling"
 
   target_tracking_configuration {
     predefined_metric_specification {
@@ -191,6 +192,8 @@ resource "aws_autoscaling_policy" "backend" {
     }
     target_value = 40.0
   }
+
+  cooldown               = 120
   
 }
 
