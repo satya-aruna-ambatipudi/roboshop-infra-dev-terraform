@@ -54,8 +54,10 @@ resource "aws_ec2_instance_state" "backend_stop" {
   instance_id = aws_instance.backend_component[each.key].id
   state       = "stopped"
   depends_on = [ terraform_data.bootstrap] */
-
-  instance_id = terraform_data.bootstrap[each.key].output.instance_id
+ 
+ # Implicitly waits ONLY for this specific key's bootstrap provisioner to finish
+ 
+  instance_id = terraform_data.bootstrap[each.key].output
   state = "stopped"
 
 }
@@ -63,7 +65,7 @@ resource "aws_ec2_instance_state" "backend_stop" {
 resource "aws_ami_from_instance" "ami" {
   for_each = var.backend_components
   name = "${local.common_name}-${each.key}-${each.value}-${aws_instance.backend_component[each.key].id}" # roboshop-dev-version-instance_id
-  
+
 /*
   Replaced the below two lines to avoid explicit depends on and avoid waiting for other components.
 
