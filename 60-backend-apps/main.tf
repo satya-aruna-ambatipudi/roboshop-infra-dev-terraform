@@ -197,18 +197,19 @@ resource "aws_autoscaling_policy" "backend" {
 }
 
 resource "aws_lb_listener_rule" "host_based_weighted_routing" {
+  for_each = var.backend_components
 
   listener_arn = local.lb_listener_arn
-  priority     = 99
+  priority     = 10
 
   action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.static.arn
+    target_group_arn = aws_lb_target_group.backend_app[each.key].arn
   }
 
   condition {
     host_header {
-      values = ["my-service.*.terraform.io"]
+      values = ["${each.key}.backend-alb-${var.environment}.${local.domain_name}"]
     }
   }
 }
