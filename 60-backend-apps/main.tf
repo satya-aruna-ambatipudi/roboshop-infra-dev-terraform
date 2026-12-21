@@ -63,6 +63,7 @@ resource "aws_ec2_instance_state" "backend_stop" {
 resource "aws_ami_from_instance" "ami" {
   for_each = var.backend_components
   name = "${local.common_name}-${each.key}-${each.value}-${aws_instance.backend_component[each.key].id}" # roboshop-dev-version-instance_id
+  
 /*
   Replaced the below two lines to avoid explicit depends on and avoid waiting for other components.
 
@@ -70,7 +71,7 @@ resource "aws_ami_from_instance" "ami" {
   depends_on = [ aws_ec2_instance_state.backend_stop ] */
 
   source_instance_id = aws_ec2_instance_state.backend_stop[each.key].instance_id
-  
+
   tags = merge(
     local.common_tags,
     {
