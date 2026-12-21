@@ -212,3 +212,22 @@ resource "aws_lb_listener_rule" "host_based_weighted_routing" {
     }
   }
 }
+
+resource "terraform_data" "delete_instance" {
+  for_each = var.backend_components
+
+  # Stores the instance ID and exposes it as .output once provisioners finish
+  # Create implicit dependency for each item instead of explicit depends-on
+  input = aws_instance.backend_component[each.key].id
+
+  triggers_replace = [
+    aws_instance.backend_component[each.key].id,
+  ]
+
+  depends_on = [aws_autoscaling_policy.backend]
+
+  provisioner "local-exec" {
+   command = "aws ec2 terminate-instances --instance-ids ${aws_instance.backend_component[each.key].id}"
+  }
+
+}
