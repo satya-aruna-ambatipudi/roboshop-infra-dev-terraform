@@ -191,8 +191,6 @@ resource "aws_autoscaling_policy" "backend" {
     }
     target_value = 40.0
   }
-
-  cooldown               = 120
   
 }
 
