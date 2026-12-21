@@ -113,3 +113,102 @@ resource "aws_launch_template" "launch_template" {
   )
   }
 }
+
+resource "aws_lb_target_group" "backend_app" {
+  for_each = var.backend_components
+  name        = "${local.common_name}-${each.key}" 
+  target_type = "alb"
+  port        = 8080
+  protocol    = "HTTP"
+  vpc_id      = local.vpc_id
+  deregistration_delay = 10
+
+  health_check {
+    healthy_threshold = 2
+    interval = 10
+    matcher = "200-299"
+    path = "/health"
+    port = 8080
+    protocol = "HTTP"
+    timeout = 5
+    unhealthy_threshold = 2
+  }
+}
+
+resource "aws_autoscaling_group" "backend" {
+  for_each = var.backend_components
+  name                      = "${local.common_name}-${each.key}"
+  max_size                  = 5
+  min_size                  = 1
+  health_check_grace_period = 120
+  health_check_type         = "ELB"
+  desired_capacity          = 4
+  force_delete              = true
+  
+  launch_template {
+    id = aws_launch_template.launch_template[each.key].id
+    version = "$Latest"
+  }
+  vpc_zone_identifier       = local.private_subnet_ids
+
+  target_group_arns = [aws_lb_target_group.backend_app[each.key].arn]
+
+  instance_refresh {
+    strategy = "Rolling"
+    preferences {
+      min_healthy_percentage = 50
+    }
+    triggers = ["launch_template"]
+  }
+
+  dynamic "tag" {
+    for_each = merge(
+      local.common_tags,
+      {
+        Name = "${local.common_name}-${each.key}"
+      }
+    )
+    content {
+      key = tag.key
+      value = tag.value
+      propagate_at_launch = true
+    }
+  }
+
+  timeouts {
+    delete = "15m"
+  }
+}
+
+resource "aws_autoscaling_policy" "backend" {
+  for_each = var.backend_components
+  name                   = "${local.common_name}-${each.key}"
+  autoscaling_group_name = aws_autoscaling_group.backend[each.key].name
+
+  target_tracking_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ASGAverageCPUUtilization"
+    }
+    target_value = 40.0
+  }
+
+  cooldown               = 120
+  
+}
+
+resource "aws_lb_listener_rule" "host_based_weighted_routing" {
+
+  listener_arn = local.lb_listener_arn
+  priority     = 99
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.static.arn
+  }
+
+  condition {
+    host_header {
+      values = ["my-service.*.terraform.io"]
+    }
+  }
+}

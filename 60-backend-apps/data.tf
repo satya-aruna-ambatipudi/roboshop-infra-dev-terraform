@@ -15,6 +15,10 @@ data "aws_ssm_parameter" "catalogue_sg_id" {
   name = "/${var.project}/${var.environment}/catalogue_sg_id"
 }
 
+data "aws_ssm_parameter" "lb_listener_arn" {
+  name = "/${var.project}/${var.environment}/lb_listener_arn"
+}
+
 data "aws_ssm_parameter" "redis_sg_id" {
   name = "/${var.project}/${var.environment}/redis_sg_id"
 }
@@ -27,6 +31,9 @@ data "aws_ssm_parameter" "rabbitmq_sg_id" {
   name = "/${var.project}/${var.environment}/rabbitmq_sg_id"
 }
 
+data "aws_ssm_parameter" "vpc_id" {
+  name = "/${var.project}/${var.environment}/vpc_id"
+}
 data "aws_caller_identity" "current" {}
 
 data "aws_route53_zone" "hosted_zone" {
