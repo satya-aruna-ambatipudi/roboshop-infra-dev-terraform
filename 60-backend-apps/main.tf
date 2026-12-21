@@ -224,7 +224,7 @@ resource "terraform_data" "delete_instance" {
     aws_instance.backend_component[each.key].id,
   ]
 
-  depends_on = [aws_autoscaling_policy.backend]
+  depends_on = [aws_autoscaling_policy.backend[each.key]]
 
   provisioner "local-exec" {
    command = "aws ec2 terminate-instances --instance-ids ${aws_instance.backend_component[each.key].id}"
