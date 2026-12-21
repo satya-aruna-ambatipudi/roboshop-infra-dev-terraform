@@ -116,15 +116,6 @@ resource "aws_vpc_security_group_ingress_rule" "catalogue_bastion" {
   to_port     = 22
 }
 
-# catalogue accepting connections from bastion
-resource "aws_vpc_security_group_ingress_rule" "catalogue_bastion" {
-  security_group_id = local.catalogue_sg_id
-  referenced_security_group_id = local.bastion_sg_id
-  from_port   = 8080
-  ip_protocol = "tcp"
-  to_port     = 8080
-}
-
 # user accepting connections from backend_alb
 resource "aws_vpc_security_group_ingress_rule" "user_backend_alb" {
   security_group_id = local.user_sg_id
