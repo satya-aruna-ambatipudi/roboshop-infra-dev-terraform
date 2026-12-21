@@ -236,7 +236,7 @@ resource "terraform_data" "delete_instance" {
   for_each = var.backend_components
 
   input = {
-    instance_id = aws_instance.backend[each.key].id
+    instance_id = aws_instance.backend_component[each.key].id
     policy_arn  = aws_autoscaling_policy.backend[each.key].arn # Creates an implicit per-key dependency
   }
 
