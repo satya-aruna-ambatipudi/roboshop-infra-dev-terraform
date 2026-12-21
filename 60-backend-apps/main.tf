@@ -1,0 +1,95 @@
+resource "aws_instance" "backend_component" {
+  for_each               = var.backend_components
+  ami                    = local.ami_id
+  instance_type          = var.instance_type
+  subnet_id              = local.private_subnet_id
+  vpc_security_group_ids = [local.component_sg_ids[each.key]]
+ # iam_instance_profile   = each.value == 1 ? aws_iam_instance_profile.db_profile[each.key].name : null
+  # aws_iam_instance_profile.db_profile.name
+
+  tags = merge(
+    local.common_tags,
+    {
+      Name = "${ local.common_name }-${ each.key }"
+    }
+  )
+}
+
+resource "terraform_data" "bootstrap" {
+  for_each = var.backend_components
+  triggers_replace = [
+    aws_instance.backend_component[each.key].id,
+  ]
+
+  connection {
+    type     = "ssh"
+    user     = "ec2-user"
+    password = "DevOps321"
+    host     = aws_instance.backend_component[each.key].private_ip
+  }
+
+  provisioner "file" {
+    source      = "${path.module}/bootstrap.sh"
+    destination = "/tmp/bootstrap.sh"
+
+  }
+  provisioner "remote-exec" {
+    inline = [
+      "chmod +x /tmp/bootstrap.sh",
+      "sudo sh /tmp/bootstrap.sh ${each.key} ${var.environment} ${each.value}"
+    ]
+  }
+
+}
+
+resource "aws_ec2_instance_state" "backend_stop" {
+  for_each = var.backend_components
+  instance_id = aws_instance.backend_component[each.key].id
+  state       = "stopped"
+  depends_on = [ terraform_data.bootstrap[each.key] ]
+}
+
+resource "aws_ami_from_instance" "ami" {
+  for_each = var.backend_components
+  name               = "${local.common_name}-${each.key}-${each.value}-${aws_instance.backend_component[each.key].id}" # roboshop-dev-version-instance_id
+  source_instance_id = aws_instance.backend_component[each.key].id
+  depends_on = [ aws_ec2_instance_state.backend_stop[each.key] ]
+  tags = merge(
+    local.common_tags,
+    {
+      Name = "${local.common_name}-${each.key}-${each.value}-${aws_instance.backend_component[each.key].id}" 
+    }
+  )
+}
+
+resource "aws_launch_template" "launch_template" {
+  for_each = var.backend_components
+  name = "${local.common_name}-${each.key}"
+  image_id = aws_ami_from_instance.ami[each.key].id
+  instance_initiated_shutdown_behavior = "terminate"
+  instance_type = "t3.micro"
+  vpc_security_group_ids = [local.component_sg_ids[each.key]]
+  update_default_version = true
+
+  tag_specifications {
+    resource_type = "instance"
+
+  tags = merge(
+    local.common_tags,
+    {
+      Name = "${local.common_name}-${each.key}" 
+    }
+  )
+  }
+
+  tag_specifications {
+  resource_type = "volume"
+
+  tags = merge(
+    local.common_tags,
+    {
+      Name = "${local.common_name}-${each.key}" 
+    }
+  )
+  }
+}
