@@ -17,6 +17,11 @@ resource "aws_instance" "backend_component" {
 
 resource "terraform_data" "bootstrap" {
   for_each = var.backend_components
+
+  # Stores the instance ID and exposes it as .output once provisioners finish
+  # Create implicit dependency for each item instead of explicit depends-on
+  input = aws_instance.backend_component[each.key].id
+
   triggers_replace = [
     aws_instance.backend_component[each.key].id,
   ]
@@ -44,16 +49,28 @@ resource "terraform_data" "bootstrap" {
 
 resource "aws_ec2_instance_state" "backend_stop" {
   for_each = var.backend_components
+/*   
+  Replaced  the below code to avoid explicit depends on
   instance_id = aws_instance.backend_component[each.key].id
   state       = "stopped"
-  depends_on = [ terraform_data.bootstrap[each.key] ]
+  depends_on = [ terraform_data.bootstrap] */
+
+  instance_id = terraform_data.bootstrap[each.key].output.instance_id
+  state = "stopped"
+
 }
 
 resource "aws_ami_from_instance" "ami" {
   for_each = var.backend_components
-  name               = "${local.common_name}-${each.key}-${each.value}-${aws_instance.backend_component[each.key].id}" # roboshop-dev-version-instance_id
+  name = "${local.common_name}-${each.key}-${each.value}-${aws_instance.backend_component[each.key].id}" # roboshop-dev-version-instance_id
+/*
+  Replaced the below two lines to avoid explicit depends on and avoid waiting for other components.
+
   source_instance_id = aws_instance.backend_component[each.key].id
-  depends_on = [ aws_ec2_instance_state.backend_stop[each.key] ]
+  depends_on = [ aws_ec2_instance_state.backend_stop ] */
+
+  source_instance_id = aws_ec2_instance_state.backend_stop[each.key].instance_id
+  
   tags = merge(
     local.common_tags,
     {
