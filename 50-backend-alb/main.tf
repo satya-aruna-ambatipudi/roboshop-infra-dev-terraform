@@ -34,7 +34,7 @@ resource "aws_lb_listener" "http" {
 
 resource "aws_route53_record" "backend_alb" {
   zone_id = local.zone_id
-  name    = local.domain_name
+  name    = "*.backend-alb-${var.environment}.${local.domain_name}"
   type    = "A"
 
   alias {
@@ -42,4 +42,5 @@ resource "aws_route53_record" "backend_alb" {
     zone_id                = aws_lb.backend.zone_id
     evaluate_target_health = true
   }
+  allow_overwrite = true
 }
