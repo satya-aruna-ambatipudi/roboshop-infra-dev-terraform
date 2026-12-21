@@ -4,7 +4,7 @@ locals {
   account_id = data.aws_caller_identity.current.account_id
   zone_id = data.aws_route53_zone.hosted_zone.id
   domain_name = data.aws_route53_zone.hosted_zone.name
-  backend_alb_sg_id = data.aws_ssm_parameter.backend_alb_sg_id.id
+  backend_alb_sg_id = data.aws_ssm_parameter.backend_alb_sg_id.value
   common_name = "${var.project}-${var.environment}"
   common_tags = {
     Project     = "roboshop"
