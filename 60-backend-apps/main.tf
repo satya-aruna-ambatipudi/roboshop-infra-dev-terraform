@@ -218,7 +218,7 @@ resource "terraform_data" "delete_instance" {
 
   # Stores the instance ID and exposes it as .output once provisioners finish
   # Create implicit dependency for each item instead of explicit depends-on
-  input = aws_instance.backend_component[each.key].id
+  #input = aws_instance.backend_component[each.key].id
 
   triggers_replace = [
     aws_instance.backend_component[each.key].id,
