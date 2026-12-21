@@ -117,7 +117,7 @@ resource "aws_launch_template" "launch_template" {
 resource "aws_lb_target_group" "backend_app" {
   for_each = var.backend_components
   name        = "${local.common_name}-${each.key}" 
-  target_type = "alb"
+  target_type = "instance"
   port        = 8080
   protocol    = "HTTP"
   vpc_id      = local.vpc_id
