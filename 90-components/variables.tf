@@ -35,11 +35,3 @@ variable "region" {
   default = "us-east-1"
 }
 
-variable "app_version" {
-    type = string
-    default = "v4"
-}
-
-variable "rule_priority" {
-  type = number
-}
