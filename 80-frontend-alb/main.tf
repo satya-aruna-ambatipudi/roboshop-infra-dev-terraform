@@ -1,40 +1,40 @@
 resource "aws_lb" "frontend" {
-  name               = "${local.common_name}-backend"
-  internal           = true
+  name               = "${local.common_name}-frontend"
+  internal           = false
   load_balancer_type = "application"
-  security_groups    = [local.backend_alb_sg_id]
-  subnets            = local.private_subnet_ids
+  security_groups    = [local.frontend_alb_sg_id]
+  subnets            = local.public_subnet_ids
 
   enable_deletion_protection = false
 
   tags = merge(
     local.common_tags,
     {
-      Name = "${local.common_name}-backend"
+      Name = "${local.common_name}-frontend"
     }
   )
 }
 
 # default rule
-resource "aws_lb_listener" "http" {
-  load_balancer_arn = aws_lb.backend.arn
-  port              = "80"
-  protocol          = "HTTP"
+resource "aws_lb_listener" "https" {
+  load_balancer_arn = aws_lb.frontend.arn
+  port              = "443"
+  protocol          = "HTTPS"
 
   default_action {
     type = "fixed-response"
 
     fixed_response {
       content_type = "text/plain"
-      message_body = "<h1> Hi, I am from backend ALB </h1>"
+      message_body = "<h1> Hi, I am from frontend ALB </h1>"
       status_code  = "200"
     }
   }
 }
 
-resource "aws_route53_record" "backend_alb" {
+resource "aws_route53_record" "frontend_alb" {
   zone_id = local.zone_id
-  name    = "*.backend-alb-${var.environment}.${local.domain_name}"
+  name    = "*.frontend-alb-${var.environment}.${local.domain_name}"
   type    = "A"
 
   alias {
