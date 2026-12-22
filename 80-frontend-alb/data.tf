@@ -10,3 +10,7 @@ data "aws_route53_zone" "hosted_zone" {
   name         = "asadaws2026.online"
   #private_zone = true
 }
+
+data "aws_ssm_parameter" "frontend_alb_certificate_arn" {
+  name = "/${var.project}/${var.environment}/frontend_alb_certificate_arn"
+}

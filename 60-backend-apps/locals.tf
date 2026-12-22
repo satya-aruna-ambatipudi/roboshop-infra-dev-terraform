@@ -9,7 +9,7 @@ locals {
     # rabbitmq = data.aws_ssm_parameter.rabbitmq_sg_id.value
   }
   account_id = data.aws_caller_identity.current.account_id
-  lb_listener_arn = data.aws_ssm_parameter.lb_listener_arn.value
+  backend_alb_listener_arn = data.aws_ssm_parameter.backend_alb_listener_arn.value
   zone_id = data.aws_route53_zone.hosted_zone.id
   vpc_id = data.aws_ssm_parameter.vpc_id.value
   domain_name = data.aws_route53_zone.hosted_zone.name
