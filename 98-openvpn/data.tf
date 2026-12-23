@@ -1,4 +1,4 @@
-data "aws_ami" "openvpn" {
+/* data "aws_ami" "openvpn" {
   most_recent      = true
   owners           = ["679593333241"]
 
@@ -16,7 +16,7 @@ data "aws_ami" "openvpn" {
     name   = "virtualization-type"
     values = ["hvm"]
   }
-}
+} */
 
 data "aws_ssm_parameter" "public_subnet_ids" {
     name = "/${var.project}/${var.environment}/public_subnet_ids"

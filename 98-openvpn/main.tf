@@ -1,5 +1,5 @@
 resource "aws_instance" "openvpn" {
-  ami           = local.ami_id
+  ami           = "ami-056fe8a449e02bdb8"
   instance_type = "t3.small"
   subnet_id = local.public_subnet_id
   vpc_security_group_ids = [local.vpn_sg_id]
