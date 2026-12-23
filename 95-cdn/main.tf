@@ -1,5 +1,6 @@
 resource "aws_cloudfront_distribution" "alb" {
     enabled = true  
+    
     comment = "Cloudfront distribution for ALB"
 
     origin {
@@ -62,6 +63,13 @@ resource "aws_cloudfront_distribution" "alb" {
       ssl_support_method = "sni-only"
       minimum_protocol_version = "TLSv1.2_2021"
     } 
+
+    tags = merge(
+      local.common_tags,
+      {
+        Name = "${local.common_name}-cdn"
+      }
+    )
 }
 
 resource "aws_route53_record" "cdn" {
