@@ -1,6 +1,7 @@
 resource "aws_cloudfront_distribution" "alb" {
     enabled = true  
-    
+     # CDN URL https://roboshop-cdn.asadaws2026.online
+    aliases = ["${var.project}-cdn.${var.domain_name}"]
     comment = "Cloudfront distribution for ALB"
 
     origin {
