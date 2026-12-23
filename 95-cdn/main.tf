@@ -24,7 +24,7 @@ resource "aws_cloudfront_distribution" "alb" {
       default_ttl = 3600
       max_ttl = 86400
       compress = true
-      cache_policy_id = data.aws_cloudfront_cache_policy.caching_optimised.id
+      cache_policy_id = data.aws_cloudfront_cache_policy.caching_optimized.id
     }
 
       ordered_cache_behavior {
@@ -38,7 +38,7 @@ resource "aws_cloudfront_distribution" "alb" {
       default_ttl = 3600
       max_ttl = 86400
       compress = true
-      cache_policy_id = data.aws_cloudfront_cache_policy.caching_optimised.id
+      cache_policy_id = data.aws_cloudfront_cache_policy.caching_optimized.id
     }
 
     default_cache_behavior {
